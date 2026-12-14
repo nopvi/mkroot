@@ -1,67 +1,58 @@
 # Mikaroot
 
-Aplikasi Android untuk memasang rootfs Linux dari katalog Termux proot-distro
-sebagai chroot dengan akses root, lalu memakainya lewat terminal bawaan.
+Android chroot installer for Termux proot-distro rootfs images.
+Package: `com.anothernop.mkroot` · minSdk 26 (Android 8.0+)
 
-- Package: `com.anothernop.mkroot` · minSdk 26 (Android 8.0+)
-- Basis UI: FolkPatch (GPL-3.0). Token tema dan layout FolkPatch dipertahankan;
-  mesin lama FolkPatch (`apd`, `folkzygisk`, `sui`, kernelpatch) diganti logika chroot.
+## Diagram
 
-## Fitur
+```
+[Distros]  download -> SHA-256 verify -> extract (root) -> /data/local/mikaroot/<id>
+[Terminal] su -> mount -> chroot -> shell
+[Root]     su -c id -> root / mount status
+[Settings] install folder / shell / bind /sdcard + /data/media / theme / wallpaper
+[Tools]    Fix DNS -> probe in chroot -> /etc/resolv.conf
 
-- **Katalog distro proot-distro** — Debian, Ubuntu, Alpine, Arch Linux, Manjaro,
-  Fedora, Void, Artix, OpenSUSE, Rocky, AlmaLinux, Chimera, Adélie, Deepin,
-  Pardus, Trisquel, Oracle, Parrot, dan BlackArch. URL dan SHA-256 mengikuti
-  plugin resmi proot-distro, dengan fallback ke arsip GitHub Releases lama bila
-  mirror utama gagal.
-- **Unduh & pasang** — progress unduhan, verifikasi SHA-256, bisa dibatalkan,
-  ekstraksi sebagai root (tar xz/gzip).
-- **Terminal** — sesi shell interaktif di dalam chroot
-  (`su → mount → chroot → shell`), prompt asli tampil di layar, extra-keys
-  (ESC/TAB/CTRL/ALT/panah/ENTER), panel geser untuk pilih chroot dan kelola
-  sesi, salin-tempel, cubit untuk mengubah ukuran font.
-- **Perbaikan DNS chroot** — probe DNS dari dalam chroot, tulis ulang
-  `/etc/resolv.conf`, pemeriksaan sertifikat CA dan tanggal, pembersihan lock apt.
-- **Tab Root & Mount** — status root (`su -c id`), status mount per distro,
-  lepas mount satu distro atau semua.
-- **Pengaturan** — folder instalasi (default `/data/local/mikaroot`), shell,
-  bind `/sdcard` & `/data/media`, tema mengikuti sistem/AMOLED/warna dinamis,
-  wallpaper aplikasi.
-- **Kelola distro** — status terpasang dan ukuran, hapus rootfs, pencarian.
+session:   open -> su -> mount -> chroot -> shell -> close (last session unmounts)
+```
 
-## Syarat
+## Distros
+
+Debian · Ubuntu · Alpine · Arch Linux · Manjaro · Fedora · Void · Artix ·
+OpenSUSE · Rocky · AlmaLinux · Chimera · Adélie · Deepin · Pardus · Trisquel ·
+Oracle · Parrot · BlackArch
+
+URL + SHA-256: termux/proot-distro plugin. Fallback: old GitHub Releases archives.
+
+## Requirements
 
 - Android 8.0+ (minSdk 26)
-- Root (Magisk / APatch / KernelSU)
-- Internet untuk mengunduh rootfs
+- Root — Magisk / APatch / KernelSU
+- Internet — rootfs download
 
 ## Build
 
 ```bash
-# Perlu Android SDK 35; atur sdk.dir di local.properties bila perlu
+# Android SDK 35. Set sdk.dir in local.properties if needed.
 ./gradlew :app:assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
-
+# app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:testDebugUnitTest
 ```
 
-## Penggunaan
+## Use
 
-1. Pasang Mikaroot dan beri akses root saat diminta.
-2. Tab **Distro** → pilih distro → **Unduh & Pasang**.
-3. Tab **Terminal** → buka sesi chroot, jalankan perintah Linux seperti biasa.
-4. Tutup sesi untuk melepas mount distronya, atau lepas semua mount dari tab **Root**.
+1. Install Mikaroot. Grant root.
+2. Distros -> pick -> Download & Install.
+3. Terminal -> open session -> run Linux commands.
+4. Close session, or Root -> Unmount all.
 
-## Catatan
+## Notes
 
-- Chroot berbagi kernel Android host — bukan VM/emulator. `systemd` tidak
-  berjalan di dalam chroot.
-- Rootfs proot-distro adalah rootfs Linux standar sehingga dapat dijalankan
-  dengan `chroot` asli sebagai root.
-- Lisensi GPL-3.0, mengikuti FolkPatch dan dependensinya (lihat `LICENSE`).
+- Chroot shares the host kernel. Not a VM. `systemd` does not run in chroot.
+- proot-distro rootfs = standard Linux rootfs, runnable under real `chroot` as root.
+- GPL-3.0 (`LICENSE`). UI/theme based on FolkPatch.
 
-## Kredit
+## Credits
 
-- [FolkPatch / APatch](https://github.com/LyraVoid/FolkPatch) — basis awal proyek ini.
-- [Termux proot-distro](https://github.com/termux/proot-distro) — katalog & tarball rootfs distro.
-- [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/) + XZ for Java — ekstraksi tar.xz.
+- [FolkPatch / APatch](https://github.com/LyraVoid/FolkPatch)
+- [Termux proot-distro](https://github.com/termux/proot-distro)
+- [Apache Commons Compress](https://commons.apache.org/proper/commons-compress/) + XZ for Java
